@@ -31,32 +31,36 @@ export function keyForFinalPhoto(title) {
   return rec ? rec.key : keyForMemoryTitle(title);
 }
 
-// Preload all photos in a scene loader. Uses .jpg first then .png; each is optional.
+// Extensions we try, in order of preference. Each key gets one texture per extension attempted.
+// 'jpg.jpeg' handles Windows-double-extension exports (file was .jpeg, user typed .jpg → .jpg.jpeg).
+const EXTENSIONS = ['jpg', 'jpeg', 'jpg.jpeg', 'png'];
+
+function extKey(key, ext) {
+  if (ext === 'jpg') return key;
+  return key + '__' + ext.replace(/\./g, '_');
+}
+
+// Preload all photos in a scene loader. All extensions are optional; missing ones are ignored.
 export function preloadPhotos(scene) {
-  // We install a listener that silently ignores missing files so the loader doesn't fail.
   scene.load.on('loaderror', (file) => {
-    // just log at debug; we do NOT want to spam the console
-    // console.debug('photo not found:', file.key);
+    // Silently ignored: photo file just isn't there yet.
   });
   for (const p of PHOTOS) {
-    // Try jpg first
-    scene.load.image(p.key, 'assets/photos/' + p.key + '.jpg');
-    // Also try png under a fallback key; when jpg fails and png succeeds, only png key is present
-    scene.load.image(p.key + '__png', 'assets/photos/' + p.key + '.png');
+    for (const ext of EXTENSIONS) {
+      scene.load.image(extKey(p.key, ext), 'assets/photos/' + p.key + '.' + ext);
+    }
   }
 }
 
-// Returns the texture key that actually loaded (jpg preferred), or null.
+// Returns the texture key that actually loaded (preference order: jpg > jpeg > png), or null.
 export function resolveTextureKey(scene, key) {
   if (!key) return null;
-  if (scene.textures.exists(key)) {
-    const tex = scene.textures.get(key);
-    if (tex && tex.source && tex.source[0] && tex.source[0].width > 1) return key;
-  }
-  const alt = key + '__png';
-  if (scene.textures.exists(alt)) {
-    const tex = scene.textures.get(alt);
-    if (tex && tex.source && tex.source[0] && tex.source[0].width > 1) return alt;
+  for (const ext of EXTENSIONS) {
+    const k = extKey(key, ext);
+    if (scene.textures.exists(k)) {
+      const tex = scene.textures.get(k);
+      if (tex && tex.source && tex.source[0] && tex.source[0].width > 1) return k;
+    }
   }
   return null;
 }

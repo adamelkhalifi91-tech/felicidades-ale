@@ -3,7 +3,7 @@
 Suelta aquí tus fotos con estos nombres EXACTOS. El juego las usa automáticamente en el álbum, en el momento en que aparece el recuerdo flotando, y en la galería final. Si falta alguna, el juego pinta un dibujo de reserva con el sol, el cielo y el paisaje.
 
 ## Formato recomendado
-- **Formato**: `.jpg` (más ligero) o `.png`.
+- **Formato**: `.jpg`, `.jpeg` o `.png` — cualquiera de las tres vale, el juego prueba las tres extensiones.
 - **Tamaño**: 800×600 aprox. va perfecto. Cualquier proporción sirve; el juego la recorta con `object-fit: cover`.
 - **Peso**: por debajo de 300 KB cada una — usa una web tipo squoosh.app si son muy pesadas.
 
