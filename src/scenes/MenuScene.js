@@ -3,6 +3,7 @@ import { MENU } from '../data/script.js';
 import { Save } from '../systems/Save.js';
 import { makeButton, showToast } from '../systems/UI.js';
 import { Audio } from '../systems/Audio.js';
+import { resolveTextureKey } from '../systems/Photos.js';
 
 export default class MenuScene extends Phaser.Scene {
   constructor() { super('Menu'); }
@@ -37,10 +38,10 @@ export default class MenuScene extends Phaser.Scene {
       color: PAL_HEX.shadow
     }).setOrigin(0.5);
 
-    // photos collage decoration
-    this._addPhoto(cx - 130, cy - 80, -8);
-    this._addPhoto(cx + 130, cy - 80, 12);
-    this._addPhoto(cx, cy - 30, -4);
+    // photos collage decoration - use real photos if available
+    this._addPhoto(cx - 130, cy - 80, -8, 'primer-dia');
+    this._addPhoto(cx + 130, cy - 80, 12, 'pase-lo-que-pase');
+    this._addPhoto(cx, cy - 30, -4, 'siempre-juntas');
 
     const state = Save.load();
 
@@ -87,22 +88,39 @@ export default class MenuScene extends Phaser.Scene {
     });
   }
 
-  _addPhoto(x, y, angle) {
+  _addPhoto(x, y, angle, photoKey) {
     const c = this.add.container(x, y).setAngle(angle);
+    // Card bg first
     const g = this.add.graphics();
     g.fillStyle(0xffffff, 1);
     g.fillRoundedRect(-50, -34, 100, 78, 6);
     g.lineStyle(2, PAL.shadow, 0.7);
     g.strokeRoundedRect(-50, -34, 100, 78, 6);
-    g.fillStyle(PAL.sky, 1);
-    g.fillRect(-44, -28, 88, 50);
-    // tiny "sun"
-    g.fillStyle(PAL.sun, 1);
-    g.fillCircle(20, -14, 6);
-    // tiny "ground"
-    g.fillStyle(PAL.leaf, 1);
-    g.fillTriangle(-44, 22, 44, 22, 0, -2);
     c.add(g);
+    // Photo (real if available, otherwise procedural sky/sun/mountain)
+    const pw = 88, ph = 50;
+    const px = -44, py = -28;
+    const key = photoKey ? resolveTextureKey(this, photoKey) : null;
+    if (key) {
+      const img = this.add.image(px + pw / 2, py + ph / 2, key);
+      const s = Math.max(pw / img.width, ph / img.height);
+      img.setScale(s);
+      img.setCrop((img.width - pw / s) / 2, (img.height - ph / s) / 2, pw / s, ph / s);
+      c.add(img);
+      const frame = this.add.graphics();
+      frame.lineStyle(1, PAL.shadow, 0.4);
+      frame.strokeRect(px, py, pw, ph);
+      c.add(frame);
+    } else {
+      const fb = this.add.graphics();
+      fb.fillStyle(PAL.sky, 1);
+      fb.fillRect(px, py, pw, ph);
+      fb.fillStyle(PAL.sun, 1);
+      fb.fillCircle(20, -14, 6);
+      fb.fillStyle(PAL.leaf, 1);
+      fb.fillTriangle(px, py + ph - 6, px + pw, py + ph - 6, 0, -2);
+      c.add(fb);
+    }
     return c;
   }
 

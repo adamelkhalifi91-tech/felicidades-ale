@@ -532,30 +532,35 @@ export default class ChapterScene extends Phaser.Scene {
     const veil = this.add.rectangle(0, 0, width, height, 0x000000, 0.6).setOrigin(0).setScrollFactor(0).setDepth(3500);
     const c = this.add.container(width / 2, height / 2).setScrollFactor(0).setDepth(3501);
     const w = Math.min(500, width * 0.9), h = Math.min(480, height * 0.85);
+    // Card background FIRST (bottom of container).
     const g = this.add.graphics();
     g.fillStyle(0xffffff, 1);
     g.fillRoundedRect(-w / 2, -h / 2, w, h, 16);
     g.lineStyle(3, PAL.shadow, 0.7);
     g.strokeRoundedRect(-w / 2, -h / 2, w, h, 16);
+    c.add(g);
     const pwm = w - 48, phm = 180;
     const pxm = -w / 2 + 24, pym = -h / 2 + 24;
     const memKey = resolveTextureKey(this, keyForMemoryTitle(memory.title));
-    const photo = this.add.graphics();
     if (memKey) {
       const img = this.add.image(pxm + pwm / 2, pym + phm / 2, memKey);
       const s = Math.max(pwm / img.width, phm / img.height);
       img.setScale(s);
       img.setCrop((img.width - pwm / s) / 2, (img.height - phm / s) / 2, pwm / s, phm / s);
       c.add(img);
-      photo.lineStyle(2, PAL.shadow, 0.5);
-      photo.strokeRect(pxm, pym, pwm, phm);
+      const frame = this.add.graphics();
+      frame.lineStyle(2, PAL.shadow, 0.5);
+      frame.strokeRect(pxm, pym, pwm, phm);
+      c.add(frame);
     } else {
-      photo.fillStyle(PAL.sky, 1);
-      photo.fillRect(pxm, pym, pwm, phm);
-      photo.fillStyle(PAL.sun, 1);
-      photo.fillCircle(w / 2 - 80, -h / 2 + 60, 22);
-      photo.fillStyle(PAL.leaf, 1);
-      photo.fillRect(pxm, pym + phm - 36, pwm, 36);
+      const fb = this.add.graphics();
+      fb.fillStyle(PAL.sky, 1);
+      fb.fillRect(pxm, pym, pwm, phm);
+      fb.fillStyle(PAL.sun, 1);
+      fb.fillCircle(w / 2 - 80, -h / 2 + 60, 22);
+      fb.fillStyle(PAL.leaf, 1);
+      fb.fillRect(pxm, pym + phm - 36, pwm, 36);
+      c.add(fb);
     }
     const cap = this.add.text(0, -h / 2 + 220, '📸  ' + memory.title, {
       fontFamily: '"Caveat", cursive', fontSize: '34px',
@@ -571,7 +576,7 @@ export default class ChapterScene extends Phaser.Scene {
     const btn = makeButton(this, 0, h / 2 - 38, 'Continuar', () => {
       veil.destroy(); c.destroy(); cb && cb();
     }, { width: 200, height: 40 });
-    c.add([g, photo, cap, date, desc, btn]);
+    c.add([cap, date, desc, btn]);
   }
 
   async _doChapterEnd(step) {
